@@ -1,0 +1,6 @@
+pending-approvals.json
+logs/*.jsonl
+.env
+node_modules
+stock-watchlist.json
+sessions.json

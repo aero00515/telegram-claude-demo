@@ -1,0 +1,17 @@
+{
+  "name": "telegram-claude",
+  "version": "1.0.0",
+  "main": "telegram-claude.js",
+  "scripts": {
+    "start": "node telegram-claude.js",
+    "dev": "node --watch telegram-claude.js",
+    "test": "node test/memory.test.js && node test/approval.test.js && node test/logging.test.js && node test/config.test.js && node test/stock.test.js && node test/sessions.test.js && node test/scheduler.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "dotenv": "^17.3.1"
+  }
+}

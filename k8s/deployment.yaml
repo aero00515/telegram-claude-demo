@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telegram-claude
+  namespace: telegram-claude
+  labels:
+    app: telegram-claude
+spec:
+  replicas: 1        # Must be 1 — Telegram long-polling doesn't support multiple instances
+  strategy:
+    type: Recreate   # Recreate to avoid two instances polling simultaneously
+  selector:
+    matchLabels:
+      app: telegram-claude
+  template:
+    metadata:
+      labels:
+        app: telegram-claude
+    spec:
+      containers:
+        - name: bot
+          image: telegram-claude:latest   # replace with your registry/image:tag
+          imagePullPolicy: IfNotPresent
+          command: ["node", "telegram-claude.js", "--dangerously-skip-permissions"]
+          env:
+            - name: BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: telegram-claude-secret
+                  key: BOT_TOKEN
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: telegram-claude-secret
+                  key: ANTHROPIC_API_KEY
+            - name: ALLOWED_CHAT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: telegram-claude-secret
+                  key: ALLOWED_CHAT_ID
+            - name: REVIEW_HOUR
+              valueFrom:
+                configMapKeyRef:
+                  name: telegram-claude-config
+                  key: REVIEW_HOUR
+            - name: DATA_DIR
+              valueFrom:
+                configMapKeyRef:
+                  name: telegram-claude-config
+                  key: DATA_DIR
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          livenessProbe:
+            exec:
+              command: ["node", "-e", "process.exit(0)"]
+            initialDelaySeconds: 30
+            periodSeconds: 60
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: telegram-claude-data
+      restartPolicy: Always

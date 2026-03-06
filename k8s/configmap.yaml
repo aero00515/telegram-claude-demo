@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telegram-claude-config
+  namespace: telegram-claude
+data:
+  REVIEW_HOUR: "22"
+  DATA_DIR: "/app/data"
